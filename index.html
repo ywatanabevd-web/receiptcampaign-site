@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>レシートキャンペーンサイト</title>
+  <style>
+    :root{
+      --bg: #f7f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #b00020;
+      --shadow: 0 12px 30px rgba(17,24,39,.08);
+      --radius: 18px;
+      --focus: 0 0 0 4px rgba(59,130,246,.18);
+      --primary: #2563eb;
+      --primary2: #7c3aed;
+      --primaryText: #ffffff;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(124,58,237,.18), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(37,99,235,.18), transparent 55%),
+                  var(--bg);
+    }
+
+    .wrap{max-width:860px;margin:0 auto;padding:22px 16px 40px}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;margin-bottom:14px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;font-weight:800;
+      letter-spacing:.02em;
+    }
+    .badge{
+      font-size:12px;color:#111827;background:rgba(255,255,255,.75);
+      border:1px solid var(--border);padding:6px 10px;border-radius:999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero{
+      border:1px solid var(--border);
+      background: linear-gradient(135deg, rgba(37,99,235,.92), rgba(124,58,237,.92));
+      color:#fff;border-radius: var(--radius);
+      padding:20px;box-shadow: var(--shadow);
+      position:relative;overflow:hidden;
+    }
+    .hero:before{
+      content:"";
+      position:absolute;inset:-40px -80px auto auto;
+      width:220px;height:220px;border-radius:50%;
+      background:rgba(255,255,255,.18);
+      filter: blur(2px);
+      transform: rotate(18deg);
+    }
+    .hero h1{margin:0;font-size:22px;line-height:1.25}
+    .hero p{margin:10px 0 0;opacity:.92;line-height:1.55}
+
+    .grid{
+      display:grid;gap:14px;margin-top:14px;
+      grid-template-columns: 1.15fr .85fr;
+    }
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stepbar{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;margin-bottom:14px;
+    }
+    .steps{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    }
+    .step{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:999px;
+      border:1px solid var(--border);
+      background:#fafafa;
+      font-size:13px;color:#111827;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: rgba(37,99,235,.25);
+      border: 2px solid rgba(37,99,235,.55);
+    }
+    .step.active{
+      background: rgba(37,99,235,.08);
+      border-color: rgba(37,99,235,.35);
+      font-weight:700;
+    }
+    .step.active .dot{
+      background: rgba(37,99,235,.9);
+      border-color: rgba(37,99,235,.9);
+    }
+
+    .titleRow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .titleRow h2{margin:0;font-size:18px}
+    .sub{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+
+    .inputs{
+      margin-top:14px;
+      display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+      padding:14px;border:1px dashed rgba(17,24,39,.18);
+      border-radius:16px;background: rgba(255,255,255,.6);
+    }
+    .box{
+      width:84px;
+      font-size:22px;
+      padding:12px 10px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      text-align:center;
+      letter-spacing:2px;
+      background:#fff;
+      transition: box-shadow .15s ease, transform .05s ease;
+    }
+    .box:focus{
+      outline:none;
+      box-shadow: var(--focus);
+      border-color: rgba(37,99,235,.55);
+    }
+    .dash{color:#9ca3af;font-weight:700}
+
+    .example{
+      margin-top:10px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      font-size:13px;color:var(--muted);
+    }
+    .chip{
+      border:1px solid var(--border);
+      background:#fff;
+      padding:6px 10px;border-radius:999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color:#111827;
+    }
+
+    .err{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(176,0,32,.25);
+      background: rgba(176,0,32,.06);
+      color: var(--danger);
+      display:none;
+      line-height:1.45;
+      font-size:14px;
+    }
+
+    .cta{
+      margin-top:14px;
+      width:100%;
+      padding:13px 14px;
+      font-size:16px;
+      font-weight:800;
+      color: var(--primaryText);
+      border:0;border-radius:16px;
+      cursor:pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      box-shadow: 0 12px 26px rgba(37,99,235,.22);
+      transition: transform .05s ease, filter .15s ease;
+    }
+    .cta:hover{filter: brightness(1.02)}
+    .cta:active{transform: translateY(1px)}
+    .cta:disabled{
+      opacity:.55;cursor:not-allowed;box-shadow:none;
+    }
+
+    .sideTitle{margin:0 0 10px;font-size:16px}
+    .list{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.7}
+    .miniCard{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.78));
+    }
+    .perk{
+      display:flex;align-items:flex-start;gap:10px;margin-top:10px;
+    }
+    .perkIcon{
+      width:34px;height:34px;border-radius:12px;
+      border:1px solid rgba(37,99,235,.25);
+      background: rgba(37,99,235,.08);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;color:#1f4fd6;
+      flex: 0 0 auto;
+    }
+    .perk h3{margin:0;font-size:14px}
+    .perk p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+
+    footer{
+      margin-top:18px;
+      color: var(--muted);
+      font-size:12px;
+      display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;
+      padding:0 6px;
+    }
+    footer a{color:inherit}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <span class="badge">キャンペーン実施中</span>
+        <span>レシートキャンペーンサイト</span>
+      </div>
+      <div class="badge">STEP 1/2：ID入力</div>
+    </div>
+
+    <section class="hero" role="banner">
+      <h1>レシート送信の前に、ユーザーIDを入力してください</h1>
+      <p>入力いただいたIDを付加情報として先方サイトへ引き継ぎます。入力後「次へ」で自動的に遷移します。</p>
+    </section>
+
+    <div class="grid">
+      <!-- メイン -->
+      <section class="card" aria-label="ユーザーID入力エリア">
+        <div class="stepbar">
+          <div class="steps">
+            <div class="step active"><span class="dot"></span>STEP 1：ID入力</div>
+            <div class="step"><span class="dot"></span>STEP 2：先方サイトへ移動</div>
+          </div>
+          <span class="badge">所要時間：30秒</span>
+        </div>
+
+        <div class="titleRow">
+          <h2>ユーザーID（16桁）</h2>
+          <span class="badge">数字のみ</span>
+        </div>
+        <div class="sub">4桁ずつ入力してください。16桁をコピーして貼り付けても自動で分割されます。</div>
+
+        <div class="inputs" aria-label="ユーザーID入力">
+          <input class="box" id="p1" inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-label="ID 1/4" />
+          <span class="dash">—</span>
+          <input class="box" id="p2" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="ID 2/4" />
+          <span class="dash">—</span>
+          <input class="box" id="p3" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="ID 3/4" />
+          <span class="dash">—</span>
+          <input class="box" id="p4" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="ID 4/4" />
+        </div>
+
+        <div class="example">
+          <span>入力例：</span>
+          <span class="chip">1234—5678—9012—3456</span>
+        </div>
+
+        <div id="err" class="err"></div>
+
+        <button id="go" class="cta" type="button">次へ（先方サイトへ）</button>
+
+        <div class="sub" style="margin-top:10px">
+          ※入力内容は遷移のために使用します。画面を閉じると入力は破棄されます。
+        </div>
+      </section>
+
+      <!-- サイド -->
+      <aside class="card" aria-label="キャンペーン案内">
+        <h2 class="sideTitle">キャンペーンの流れ</h2>
+        <div class="miniCard">
+          <ol class="list" style="margin:0">
+            <li>この画面でユーザーIDを入力</li>
+            <li>先方サイトへ移動</li>
+            <li>レシートをアップロードして応募完了</li>
+          </ol>
+        </div>
+
+        <div class="perk">
+          <div class="perkIcon">🎁</div>
+          <div>
+            <h3>特典</h3>
+            <p>抽選で景品が当たります（詳細は先方サイトにてご確認ください）。</p>
+          </div>
+        </div>
+        <div class="perk">
+          <div class="perkIcon">🔒</div>
+          <div>
+            <h3>安心</h3>
+            <p>IDは入力チェックのうえ、先方サイトへ引き継ぎます。入力ミスがある場合はこの画面でお知らせします。</p>
+          </div>
+        </div>
+
+        <h2 class="sideTitle" style="margin-top:14px">注意事項</h2>
+        <ul class="list">
+          <li>16桁の数字以外は入力できません。</li>
+          <li>通信環境が不安定な場合、遷移に失敗することがあります。</li>
+          <li>入力したIDはURLに付与される場合があります（履歴等に残る可能性）。</li>
+        </ul>
+      </aside>
+    </div>
+
+    <footer>
+      <span>© レシートキャンペーンサイト</span>
+      <span>
+        <a href="#" onclick="alert('利用規約リンク（仮）');return false;">利用規約</a> /
+        <a href="#" onclick="alert('お問い合わせリンク（仮）');return false;">お問い合わせ</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    // ======== ここだけ置き換え ========
+    const PARTNER_URL = "https://partner.example/endpoint"; // 先方提供URLに置換
+    const PARAM_NAME  = "user_id";                          // 先方指定のパラメータ名に置換
+    // =================================
+
+    const inputs = [
+      document.getElementById("p1"),
+      document.getElementById("p2"),
+      document.getElementById("p3"),
+      document.getElementById("p4"),
+    ];
+
+    function onlyDigits(str){ return (str || "").replace(/\D/g, ""); }
+    function getUserId(){ return inputs.map(i => i.value).join(""); }
+    function isValid16Digit(id){ return /^\d{16}$/.test(id); }
+
+    function showError(msg){
+      const el = document.getElementById("err");
+      if (!msg){
+        el.style.display = "none";
+        el.textContent = "";
+        return;
+      }
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function setButtonEnabled(enabled){
+      document.getElementById("go").disabled = !enabled;
+    }
+
+    function refreshCtaState(){
+      const ok = isValid16Digit(getUserId());
+      setButtonEnabled(!ok ? false : true);
+    }
+
+    // 入力時：数字のみ + 4桁で次へ
+    inputs.forEach((inp, idx) => {
+      inp.addEventListener("input", () => {
+        showError("");
+        const v = onlyDigits(inp.value).slice(0, 4);
+        inp.value = v;
+
+        if (v.length === 4 && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+          inputs[idx + 1].select?.();
+        }
+        refreshCtaState();
+      });
+
+      // Backspaceで空なら前へ
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && inp.value.length === 0 && idx > 0) {
+          inputs[idx - 1].focus();
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("go").click();
+        }
+      });
+
+      // ペーストで16桁を分割
+      inp.addEventListener("paste", (e) => {
+        const text = onlyDigits((e.clipboardData || window.clipboardData).getData("text"));
+        if (!text) return;
+        e.preventDefault();
+
+        const padded = text.slice(0, 16);
+        for (let i = 0; i < 4; i++) {
+          inputs[i].value = padded.slice(i * 4, i * 4 + 4);
+        }
+        const nextIndex = Math.min(Math.floor(padded.length / 4), 3);
+        inputs[nextIndex].focus();
+        showError("");
+        refreshCtaState();
+      });
+    });
+
+    document.getElementById("go").addEventListener("click", () => {
+      showError("");
+      const userId = getUserId();
+
+      if (!isValid16Digit(userId)) {
+        showError("16桁の数字IDを入力してください。（例：1234—5678—9012—3456）");
+        return;
+      }
+
+      const url = new URL(PARTNER_URL);
+      url.searchParams.set(PARAM_NAME, userId);
+
+      // 追加情報が必要ならここに付ける
+      // url.searchParams.set("source", "receipt_campaign");
+
+      window.location.assign(url.toString());
+    });
+
+    // 初期
+    inputs[0].focus();
+    setButtonEnabled(false);
+  </script>
+</body>
+</html>
